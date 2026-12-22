@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "rootartisan.window-transparency",
+  "name": "Window transparency",
+  "version": "1.0.0",
+  "author": "RootArtisan",
+  "description": "Slider in the bar for the transparency of the active window, live",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": { "displayName": "Window transparency", "description": "Slider for the active window's transparency", "category": "System", "allowMultiple": false, "defaultSection": "right" }
+}
