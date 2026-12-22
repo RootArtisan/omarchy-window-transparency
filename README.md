@@ -6,7 +6,7 @@ A slider in the Omarchy bar for the transparency of the window you are working i
 |---|---|---|---|
 | Foot terminal | only the background; the text gets lighter as it fades, so it stays easy to read (darker, on a light theme); all open terminals together | 0-100% | yes |
 | any other app: browser, files, editor | the whole window, text included | 0-50% | yes, for each app |
-| the same, with Clear Text loaded (experimental, not released yet) | only the background; text and pictures stay solid | 0-100% | yes, for each app |
+| the same, with [Clear Text](https://github.com/RootArtisan/hypr-clear-text) loaded (experimental) | only the background; text and pictures stay solid | 0-100% | yes, for each app |
 
 The icon beside the slider shows which of the two it is moving.
 
@@ -35,7 +35,7 @@ Tested on Omarchy 4.6.1 with Hyprland 0.57.2. It runs in the Omarchy bar, not in
 
 **A window is too faded to read.** Make it active and drag the slider to the left. To forget every kept value: `rm -r ~/.local/state/window-transparency`, then reopen your windows.
 
-**The letters of an app fade too.** That is ordinary window opacity, which is why it stops at 50%. Our experimental plugin Clear Text keeps them solid; it is not released yet.
+**The letters of an app fade too.** That is ordinary window opacity, which is why it stops at 50%. Our experimental plugin [Clear Text](https://github.com/RootArtisan/hypr-clear-text) keeps them solid; read its warnings before you install it.
 
 **The terminal does not change.** Only Foot is supported this way. Open a new terminal; if it is still solid, look for `alpha` in `~/.config/foot/foot.ini`.
 
