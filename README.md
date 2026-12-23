@@ -61,3 +61,7 @@ A theme can suggest a value: put a file named `terminal-transparency`, holding o
 Made for [Forest in the Mist](https://github.com/RootArtisan/omarchy-forest-in-the-mist-theme).
 
 MIT License.
+
+## Follow us
+
+New themes and tools, in short films: [@root.artisan on Instagram](https://www.instagram.com/root.artisan/).
