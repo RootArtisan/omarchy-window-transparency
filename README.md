@@ -50,9 +50,9 @@ rm -rf ~/.local/state/window-transparency
 
 Windows that are already open turn solid when you reopen them.
 
-## Report a problem
+## Report a bug
 
-Open an issue with the output of `omarchy version` and `hyprctl version`, and the name of the app.
+[Report a bug](https://github.com/RootArtisan/omarchy-window-transparency/issues/new?template=bug.yml) with the output of `omarchy version` and `hyprctl version`, and the name of the app.
 
 ## For theme authors
 

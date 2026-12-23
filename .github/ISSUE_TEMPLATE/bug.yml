@@ -1,0 +1,35 @@
+name: Report a bug
+description: Something does not work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Thank you for helping to fix it. This page is public: leave out names, e-mail addresses and private files."
+  - type: textarea
+    id: happened
+    attributes:
+      label: "What happened?"
+      description: "What you did, step by step, what you expected and what you saw instead."
+    validations:
+      required: true
+  - type: input
+    id: app
+    attributes:
+      label: "App"
+      description: "The name of the app whose window it happened in."
+    validations:
+      required: true
+  - type: textarea
+    id: versions
+    attributes:
+      label: "Versions"
+      description: "The output of `omarchy version` and `hyprctl version`."
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: "Anything else"
+      description: "A picture, or the text of the error. Check it for anything personal first."
+    validations:
+      required: false
