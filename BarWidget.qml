@@ -23,7 +23,7 @@ BarWidget {
   readonly property int limit: target ? targetLimit : 100
   readonly property int current: target ? targetPercent : percent
   property int shown: slider.dragging ? Math.round(slider.liveValue) : current
-  property var waiting: null // newest request while the script still runs; older ones are dropped
+  property var waiting: [] // requests while the script still runs, each with its own window address
 
   Component.onCompleted: Quickshell.execDetached(["bash", root.tool, "--open"]) // the windows that were already there
 
@@ -56,6 +56,7 @@ BarWidget {
     command: ["bash", root.tool, "--read"]
     stdout: StdioCollector {
       onStreamFinished: {
+        if (slider.dragging) { look.restart(); return } // the drag keeps its window; read again after it
         const found = text.trim().match(/^(0x[0-9a-f]+) (\d+) (\d+) ?(.*)$/)
         root.targetPercent = found ? Number(found[2]) : 0
         root.targetLimit = found ? Number(found[3]) : 50
@@ -65,20 +66,23 @@ BarWidget {
     }
   }
 
+  // A request carries the window it was made for. A newer one replaces a waiting one only if it is the same kind for the same window, so a kept value is never dropped.
   function send(option, value) {
-    if (script.running) { root.waiting = [option, value]; return }
-    script.command = option === "--window" || option === "--keep" ? ["bash", root.tool, option, String(Math.round(value)), root.target] : ["bash", root.tool, option, String(Math.round(value))]
+    const address = option === "--window" || option === "--keep" ? root.target : ""
+    root.waiting = root.waiting.filter(old => old.option !== option || old.address !== address).concat([{ option: option, value: Math.round(value), address: address }])
+    if (!script.running) root.next()
+  }
+  function next() {
+    if (!root.waiting.length) return
+    const request = root.waiting[0]
+    root.waiting = root.waiting.slice(1)
+    script.command = ["bash", root.tool, request.option, String(request.value)].concat(request.address ? [request.address] : [])
     script.running = true
   }
 
   Process {
     id: script
-    onExited: {
-      if (!root.waiting) return
-      const next = root.waiting
-      root.waiting = null
-      root.send(next[0], next[1])
-    }
+    onExited: root.next()
   }
 
   FileView {

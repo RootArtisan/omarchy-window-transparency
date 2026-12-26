@@ -19,18 +19,28 @@ CURRENT="${TT_CURRENT:-$HOME/.local/state/omarchy/current}"
 
 read_alpha() { sed -n 's/^[[:space:]]*alpha[[:space:]]*=[[:space:]]*\([0-9.]*\).*/\1/p' "$CONFIG" 2>/dev/null | tail -n 1; }
 valid() { [[ $1 =~ ^[0-9]{1,3}$ ]] && ((10#$1 <= 100)); }
-write_alpha() {
-  local new
+APPS="${TT_APPS:-$HOME/.local/state/window-transparency}"
+# One writer at a time; the lock goes when the subshell that took it ends.
+lock() { mkdir -p "$APPS" && exec 9>"$APPS/.lock" && flock -w 10 9; }
+# The kept value of one app, written to a file of its own and moved into place.
+write_app() ( # PERCENT CLASS
+  lock || exit 1
+  new=$(mktemp "$APPS/apps.XXXXXX") || exit 1
+  trap 'rm -f "$new"' EXIT
+  if [[ -f $APPS/apps ]]; then awk -F'\t' -v c="$2" '$2 != c' "$APPS/apps" >"$new" || exit 1; fi
+  printf '%d\t%s\n' "$1" "$2" >>"$new" && mv -f "$new" "$APPS/apps"
+)
+write_alpha() (
+  lock || exit 1
   new=$(awk -v t="$1" 'BEGIN { printf "%.2f", 1 - t / 100 }')
-  [[ -f $CONFIG ]] || return 0
+  [[ -f $CONFIG ]] || exit 0
   if [[ -z $(read_alpha) ]]; then
     printf '\n[colors-dark]\nalpha=%s\n' "$new" >>"$CONFIG"
   else
-    sed -i --follow-symlinks "s/^[[:space:]]*alpha[[:space:]]*=.*/alpha=$new/" "$CONFIG"
+    sed -i --follow-symlinks "s/^[[:space:]]*alpha[[:space:]]*=.*/alpha=$new/" "$CONFIG" # sed writes a new file and moves it into place
   fi
-}
+)
 
-APPS="${TT_APPS:-$HOME/.local/state/window-transparency}"
 clear=''; [[ $(hyprctl cleartext 0x0 2>/dev/null) == "no such window" ]] && clear=1
 limit() { [[ -n $clear ]] && echo 100 || echo 50; }
 windows() { hyprctl clients -j | jq -r '.[] | select(.class != "") | [.address, .pid, .class] | @tsv'; }
@@ -75,8 +85,7 @@ case "${1:-}" in
     [[ $1 == --keep ]] || exit 0
     class=$(windows | awk -F'\t' -v a="$3" '$1 == a { print $3 }')
     [[ -n $class ]] || exit 0
-    mkdir -p "$APPS"
-    { awk -F'\t' -v c="$class" '$2 != c' "$APPS/apps" 2>/dev/null; printf '%d\t%s\n' "$((10#$2))" "$class"; } >"$APPS/apps.new" && mv "$APPS/apps.new" "$APPS/apps"
+    write_app "$((10#$2))" "$class" || echo "The value for $class was not saved." >&2
     while IFS=$'\t' read -r address _ name; do [[ $name != "$class" || $address == "$3" ]] || fade "$address" "$((10#$2))"; done < <(windows)
     exit 0 ;;
   --open)

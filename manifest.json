@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "rootartisan.window-transparency",
   "name": "Window transparency",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "RootArtisan",
   "description": "Slider in the bar for the transparency of the active window, live",
   "kinds": ["bar-widget"],
