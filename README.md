@@ -20,6 +20,8 @@ omarchy plugin add https://github.com/RootArtisan/omarchy-window-transparency.gi
 
 Tested on Omarchy 4.6.1 with Hyprland 0.57.2. It runs in the Omarchy bar, not in Hyprland: if it fails, the bar restarts and your windows stay open.
 
+Nothing else to install: it uses `hyprctl`, `jq`, `awk` and `sed`, which Omarchy already has.
+
 ## What it changes
 
 - For Foot, one line in `~/.config/foot/foot.ini`: `alpha`. The text colours of open terminals are only changed on screen.
